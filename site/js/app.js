@@ -3,7 +3,7 @@ import { toastError } from "croot/toast";
 
 const REPO = "irfanhifzha/mapdroid";
 const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
-const ASSET_NAME = "mapdroid-latest.apk";
+const ASSET_NAME = "mapdroid.apk";
 const FALLBACK_INFO = "Unduhan selalu mengarah ke rilis terbaru di GitHub.";
 
 const heroInfo = document.getElementById("release-info");

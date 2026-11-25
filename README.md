@@ -4,7 +4,7 @@ Aplikasi peta Android sederhana dan ringan, ditenagai [MapLibre](https://maplibr
 Dibangun dengan Kotlin, Jetpack Compose, dan satu `MapView` MapLibre.
 
 [![Rilis terbaru](https://img.shields.io/github/v/release/irfanhifzha/mapdroid?label=rilis&sort=semver)](https://github.com/irfanhifzha/mapdroid/releases/latest)
-[![Unduh APK](https://img.shields.io/badge/unduh-APK-1e88e5)](https://github.com/irfanhifzha/mapdroid/releases/latest/download/mapdroid-latest.apk)
+[![Unduh APK](https://img.shields.io/badge/unduh-APK-1e88e5)](https://github.com/irfanhifzha/mapdroid/releases/latest/download/mapdroid.apk)
 [![Landing page](https://img.shields.io/badge/landing-page-1e88e5)](https://irfanhifzha.github.io/mapdroid/)
 
 ## Fitur
@@ -21,7 +21,7 @@ APK ditandatangani dan dipublikasikan otomatis ke
 Tautan tetap untuk versi terbaru:
 
 ```
-https://github.com/irfanhifzha/mapdroid/releases/latest/download/mapdroid-latest.apk
+https://github.com/irfanhifzha/mapdroid/releases/latest/download/mapdroid.apk
 ```
 
 Syarat: Android 7.0 (API 24) atau lebih baru, perangkat ARM (`arm64-v8a` atau `armeabi-v7a`).
@@ -86,9 +86,8 @@ variabelnya sebelum menjalankan Gradle.
    `BREAKING CHANGE:` menaikkan major.
    `versionCode = major * 10000 + minor * 100 + patch`.
 2. Berhenti jika commit terakhir sudah bertag.
-3. Build APK rilis dengan JDK 17, lalu mengganti namanya menjadi
-   `mapdroid-v<versi>.apk` dan `mapdroid-latest.apk`.
-4. Membuat tag `v<versi>` dan GitHub Release berisi kedua APK tersebut.
+3. Build APK rilis dengan JDK 17, lalu mengganti namanya menjadi `mapdroid.apk`.
+4. Membuat tag `v<versi>` dan GitHub Release berisi satu APK tersebut.
 
 Workflow juga bisa dijalankan manual lewat **Actions → Release APK → Run workflow**.
 
@@ -98,7 +97,7 @@ Workflow juga bisa dijalankan manual lewat **Actions → Release APK → Run wor
 ada perubahan di `site/`. Halaman memakai [CrootJS](https://github.com/crootjs/lib) 0.0.42
 yang dimuat dari jsDelivr dengan Subresource Integrity, dan mengambil info rilis terbaru
 dari GitHub API. Tombol unduh tetap berfungsi tanpa JavaScript karena mengarah langsung
-ke aset `mapdroid-latest.apk`.
+ke aset `mapdroid.apk`.
 
 Struktur:
 
