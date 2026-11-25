@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://irfanhifzha.github.io/mapdroid/sitemap.xml
