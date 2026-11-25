@@ -1,6 +1,8 @@
 package com.example.mapdroid.map
 
 import android.content.Context
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.mapdroid.BuildConfig
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -15,15 +17,15 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.Point
 
 /**
- * Owns the native [MapView] and everything that talks to [MapLibreMap].
+ * Talks to [MapLibreMap] on behalf of the UI.
  *
- * The instance lives in [com.example.mapdroid.MainViewModel] so rotation reuses the same
- * GL surface instead of rebuilding the renderer.
+ * The [MapView] itself is owned by Compose so it holds an Activity context (MapLibre's
+ * attribution dialog cannot be opened from an application context) and is recreated with
+ * the Activity. State that must outlive a rotation lives in [com.example.mapdroid.MainViewModel].
  */
-class MapController(context: Context) {
+class MapController(private val appContext: Context) {
 
-    val mapView: MapView = MapView(context)
-
+    private var mapView: MapView? = null
     private var map: MapLibreMap? = null
     private var style: Style? = null
     private var pendingLocation: LatLng? = null
@@ -32,10 +34,17 @@ class MapController(context: Context) {
     var onLoadError: (String) -> Unit = {}
     var onUserGesture: () -> Unit = {}
 
-    init {
-        mapView.onCreate(null)
-        mapView.addOnDidFailLoadingMapListener { error -> onLoadError(error) }
-        mapView.getMapAsync { readyMap ->
+    /** Wires a freshly created [MapView] to this controller. Safe to call again after rotation. */
+    fun attach(view: MapView) {
+        if (mapView === view) return
+        mapView = view
+        map = null
+        style = null
+
+        view.onCreate(null)
+        view.addOnDidFailLoadingMapListener { error -> onLoadError(error) }
+        view.getMapAsync { readyMap ->
+            if (mapView !== view) return@getMapAsync
             map = readyMap
             readyMap.uiSettings.apply {
                 isCompassEnabled = true
@@ -46,6 +55,7 @@ class MapController(context: Context) {
                 // Required by the MapLibre/OSM licences.
                 isAttributionEnabled = true
                 isLogoEnabled = true
+                applyChromeMargins(view)
             }
             readyMap.addOnCameraMoveStartedListener { reason ->
                 if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
@@ -53,6 +63,16 @@ class MapController(context: Context) {
                 }
             }
             loadStyle()
+        }
+    }
+
+    /** Releases the [MapView]. Called from Compose when the view leaves the composition. */
+    fun detach(view: MapView) {
+        view.onDestroy()
+        if (mapView === view) {
+            mapView = null
+            map = null
+            style = null
         }
     }
 
@@ -105,17 +125,43 @@ class MapController(context: Context) {
         map.animateCamera(CameraUpdateFactory.newCameraPosition(position), 600)
     }
 
-    fun onStart() = mapView.onStart()
+    fun onStart() {
+        mapView?.onStart()
+    }
 
-    fun onResume() = mapView.onResume()
+    fun onResume() {
+        mapView?.onResume()
+    }
 
-    fun onPause() = mapView.onPause()
+    fun onPause() {
+        mapView?.onPause()
+    }
 
-    fun onStop() = mapView.onStop()
+    fun onStop() {
+        mapView?.onStop()
+    }
 
-    fun onLowMemory() = mapView.onLowMemory()
+    fun onLowMemory() {
+        mapView?.onLowMemory()
+    }
 
-    fun onDestroy() = mapView.onDestroy()
+    /**
+     * Keeps the MapLibre logo and attribution icon clear of the navigation bar and of the
+     * rounded display corners on phones with gesture navigation.
+     */
+    private fun applyChromeMargins(view: MapView) {
+        val uiSettings = map?.uiSettings ?: return
+        val density = view.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density).toInt()
+
+        val navigationBar = ViewCompat.getRootWindowInsets(view)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars())
+            ?.bottom ?: 0
+        val bottom = navigationBar + dp(10)
+        uiSettings.setLogoMargins(dp(12), 0, 0, bottom)
+        // Sits just right of the wordmark instead of on top of it.
+        uiSettings.setAttributionMargins(dp(96), 0, 0, bottom)
+    }
 
     private fun installLocationLayer(style: Style) {
         if (style.getSource(SOURCE_ID) == null) {

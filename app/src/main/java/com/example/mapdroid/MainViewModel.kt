@@ -119,7 +119,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         locationProvider.stopUpdates()
-        mapController.onDestroy()
     }
 
     @SuppressLint("MissingPermission")

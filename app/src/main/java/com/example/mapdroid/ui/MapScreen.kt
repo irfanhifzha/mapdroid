@@ -9,29 +9,36 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,16 +46,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.mapdroid.MainViewModel
 import com.example.mapdroid.R
+import org.maplibre.android.maps.MapView
 
 @Composable
 fun MapScreen(viewModel: MainViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    val mapView = remember { MapView(context) }
+    DisposableEffect(mapView) {
+        viewModel.mapController.attach(mapView)
+        onDispose { viewModel.mapController.detach(mapView) }
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
@@ -92,15 +109,64 @@ fun MapScreen(viewModel: MainViewModel) {
     Box(modifier = Modifier.fillMaxSize()) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
-            factory = { viewModel.mapController.mapView },
+            factory = { mapView },
         )
+
+        // Small brand chip so the top of the screen never feels like floating map chrome.
+        Surface(
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .safeDrawingPadding()
+                .padding(start = 16.dp, top = 12.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+            tonalElevation = 2.dp,
+            shadowElevation = 2.dp,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Place,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
 
         if (state.isLoading) {
             Surface(
-                modifier = Modifier.fillMaxSize(),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f),
-            ) {}
-            CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .safeDrawingPadding()
+                    .padding(top = 64.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                shadowElevation = 2.dp,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        text = stringResource(R.string.map_loading),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
+            }
         }
 
         state.error?.let { error ->
@@ -134,34 +200,51 @@ fun MapScreen(viewModel: MainViewModel) {
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .safeDrawingPadding()
-                .padding(16.dp),
+                .padding(end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.End,
         ) {
-            SmallFloatingActionButton(
-                onClick = viewModel.mapController::resetNorth,
-                containerColor = MaterialTheme.colorScheme.surface,
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+                tonalElevation = 2.dp,
+                shadowElevation = 3.dp,
             ) {
-                Text(
-                    text = "N",
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val resetNorthLabel = stringResource(R.string.reset_north)
+                    IconButton(
+                        onClick = viewModel.mapController::resetNorth,
+                        modifier = Modifier.semantics {
+                            contentDescription = resetNorthLabel
+                        },
+                    ) {
+                        Text(
+                            text = "N",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    HorizontalDivider(
+                        modifier = Modifier.width(24.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    IconButton(onClick = viewModel.mapController::zoomIn) {
+                        Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.zoom_in))
+                    }
+                    HorizontalDivider(
+                        modifier = Modifier.width(24.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    IconButton(onClick = viewModel.mapController::zoomOut) {
+                        Text(
+                            text = "\u2212",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Light,
+                        )
+                    }
+                }
             }
-            SmallFloatingActionButton(
-                onClick = viewModel.mapController::zoomIn,
-                containerColor = MaterialTheme.colorScheme.surface,
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.zoom_in))
-            }
-            SmallFloatingActionButton(
-                onClick = viewModel.mapController::zoomOut,
-                containerColor = MaterialTheme.colorScheme.surface,
-            ) {
-                Text(
-                    text = "\u2212",
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
+
             FloatingActionButton(
                 onClick = viewModel::locate,
                 containerColor = if (state.isFollowingUser) {
@@ -192,9 +275,9 @@ fun MapScreen(viewModel: MainViewModel) {
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(Alignment.BottomStart)
                 .safeDrawingPadding()
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 88.dp, bottom = 16.dp),
         )
     }
 }
