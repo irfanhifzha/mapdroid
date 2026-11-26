@@ -11,7 +11,11 @@ Dibangun dengan Kotlin, Jetpack Compose, dan satu `MapView` MapLibre.
 
 - Peta vektor MapLibre dengan gestur geser, cubit untuk zoom, dan rotasi.
 - Tombol lokasi saya yang meminta izin hanya saat ditekan, lalu menampilkan titik biru.
-- Kontrol zoom dan tombol muat ulang peta.
+- Kontrol zoom, reset utara, dan daftar tempat tersimpan.
+- Tekan lama peta untuk menjatuhkan pin, melihat koordinat, menyalinnya, atau menyimpannya.
+- Tempat tersimpan disimpan lokal di perangkat dan bisa dibuka lagi kapan saja.
+- Banner offline saat perangkat tidak memiliki koneksi internet.
+- Tema Material 3 mengikuti mode terang/gelap sistem.
 - Gaya peta dapat diganti saat build lewat properti `mapStyleUrl`.
 
 ## Unduh
@@ -86,8 +90,10 @@ variabelnya sebelum menjalankan Gradle.
    `BREAKING CHANGE:` menaikkan major.
    `versionCode = major * 10000 + minor * 100 + patch`.
 2. Berhenti jika commit terakhir sudah bertag.
-3. Build APK rilis dengan JDK 17, lalu mengganti namanya menjadi `mapdroid.apk`.
-4. Membuat tag `v<versi>` dan GitHub Release berisi satu APK tersebut.
+3. Build APK rilis dengan JDK 17, lalu menyalinnya menjadi `mapdroid-v<versi>.apk`
+   (misalnya `mapdroid-v0.3.0.apk`) agar versi mudah dikenali, plus alias `mapdroid.apk`
+   untuk tautan unduhan versi terbaru.
+4. Membuat tag `v<versi>` dan GitHub Release berisi kedua file APK tersebut.
 
 Workflow juga bisa dijalankan manual lewat **Actions → Release APK → Run workflow**.
 
@@ -118,10 +124,12 @@ site/
 app/src/main/java/com/example/mapdroid/
 ├── MainActivity.kt              # host Compose + penerusan lifecycle ke MapView
 ├── MainViewModel.kt             # state UI tunggal
-├── map/MapController.kt         # pembuatan dan kontrol MapView
+├── data/SavedPlaces.kt          # model pin + penyimpanan SharedPreferences
+├── map/MapController.kt         # pembuatan, kontrol, layer, dan pin MapView
 ├── location/LocationProvider.kt # Fused Location + pembaruan titik biru
+├── util/NetworkMonitor.kt       # deteksi offline lewat ConnectivityManager
 └── ui/
-    ├── MapScreen.kt             # layar Compose
+    ├── MapScreen.kt             # layar Compose, sheet, dan kontrol overlay
     ├── MapUiState.kt            # model state
     └── theme/Theme.kt           # tema Material 3
 ```

@@ -6,8 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
-val appVersionName = providers.gradleProperty("versionName").orElse("0.1.0").get()
-val appVersionCode = providers.gradleProperty("versionCode").orElse("1").get().toInt()
+val appVersionName = providers.gradleProperty("versionName").orElse("0.2.3").get()
+val appVersionCode = providers.gradleProperty("versionCode").orElse("203").get().toInt()
 val mapStyleUrl = providers.gradleProperty("mapStyleUrl")
     .orElse("https://demotiles.maplibre.org/style.json")
     .get()

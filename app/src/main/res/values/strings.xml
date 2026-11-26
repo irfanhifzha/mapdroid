@@ -12,4 +12,14 @@
     <string name="permission_needed">Location permission is needed to show your position.</string>
     <string name="location_failed">Could not get your location. Check that location is turned on.</string>
     <string name="map_load_failed">The map could not be loaded.</string>
+    <string name="dropped_pin">Dropped pin</string>
+    <string name="pin_name">Name</string>
+    <string name="save_place">Save</string>
+    <string name="delete_place">Delete</string>
+    <string name="copy_coordinates">Copy coordinates</string>
+    <string name="coordinates_copied">Coordinates copied.</string>
+    <string name="saved_places">Saved places</string>
+    <string name="no_saved_places">No saved places yet. Long-press the map to drop a pin.</string>
+    <string name="show_saved_places">Show saved places</string>
+    <string name="offline_message">You\'re offline — map tiles need a connection.</string>
 </resources>
